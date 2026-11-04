@@ -82,6 +82,14 @@ mode it is added to the Absence bar as absent all day, shown like a real entry
 only as teacher absences. A class without lessons that day is not one.
 _Avoid_: deriving partial class absences from cancellations in monitor mode.
 
+**Supervision despite absence (Aufsicht trotz Absenz)**:
+A regular break supervision of a teacher who is absent at the time (or whose absence
+starts right after it). Untis creates no substitution record for it, so it is
+reconstructed from monitor absences + `weekly/data` and shown as art `despite`
+(„Trotz Abs.") in the teacher's block (ADR 0006, switch
+`SHOW_SUPERVISION_DESPITE_ABSENCE`, monitor mode only).
+_Avoid_: treating the teacher as struck-through/absent in that row.
+
 **Absence window (Abwesenheitsfenster)**:
 One time span of an absence record (`ALL_DAY`, `FROM`, `FROM_TO`, …), given by
 clock times and converted to board periods. A teacher can have several per day.

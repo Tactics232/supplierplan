@@ -121,6 +121,11 @@ def parse_derive_classes(value):
     return (value or "").strip().lower() != "false"
 
 
+def parse_supervision_despite_absence(value):
+    """config.env SHOW_SUPERVISION_DESPITE_ABSENCE → bool (Default an; nur "false" aus)."""
+    return (value or "").strip().lower() != "false"
+
+
 class _Unavailable:
     """Marker: Abwesenheiten konnten nicht geholt werden → Leiste "nicht verfügbar"
     (bewusst verschieden von [] = niemand abwesend)."""
@@ -204,7 +209,10 @@ class WebUntis:
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
         with self.opener.open(req, timeout=15) as resp:
             data = json.loads(resp.read())
-        periods = data.get("data", {}).get("result", {}).get("data", {}).get("elementPeriods", {})
+        result  = data.get("data", {}).get("result", {}).get("data", {})
+        periods = result.get("elementPeriods", {})
+        room_names = {e.get("id"): (e.get("name") or "").strip()
+                      for e in result.get("elements", []) if e.get("type") == 4}
         target_int = int(date_obj.strftime("%Y%m%d"))
         out = []
         for p in periods.get(str(element_id), []):
@@ -216,6 +224,8 @@ class WebUntis:
                     "elements":  [{"type": e.get("type"), "id": e.get("id"),
                                    "orgId": e.get("orgId", 0)}
                                   for e in p.get("elements", [])],
+                    "rooms":     [room_names[e.get("id")] for e in p.get("elements", [])
+                                  if e.get("type") == 4 and room_names.get(e.get("id"))],
                 })
         return out
 
@@ -538,6 +548,79 @@ def merge_class_absences(monitor_classes, derived_names):
     merged = [list(x) for x in monitor_classes]
     merged += [[n, ""] for n in derived_names if n not in known]
     return sorted(merged)
+
+
+# ── Aufsicht trotz Absenz (ADR 0006, nur ABSENCE_SOURCE=monitor) ──────────────
+# Macht eine abwesende Lehrkraft ihre eigene Gangaufsicht trotzdem („Trotz Absenz"
+# im Untis-Ausdruck), legt Untis KEINEN Vertretungs-Eintrag an → getSubstitutions
+# kennt sie nicht, weekly/data zeigt sie als ganz normale BREAKSUPERVISION. Erkannt
+# wird sie nur indirekt: reguläre Aufsicht im Abwesenheitsfenster oder direkt davor.
+DESPITE_ADJACENT_MIN = 5   # „direkt davor": Aufsicht endet höchstens so viele Min. vor Beginn
+
+
+def _hhmm_to_min(t):
+    h, m = divmod(int(t or 0), 100)
+    return h * 60 + m
+
+
+def supervisions_despite_absence(periods, windows):
+    """`periods` = weekly/data-Perioden einer Lehrkraft, `windows` = Monitor-`absences`
+    ({"startTime", "endTime", …}). → die regulären Aufsichten (cellState
+    BREAKSUPERVISION), die im Fenster beginnen oder direkt davor enden
+    (≤ DESPITE_ADJACENT_MIN Minuten Lücke). Vertretene Aufsichten (SUBSTITUTION)
+    stehen ohnehin in getSubstitutions und zählen nicht."""
+    out = []
+    for p in periods or []:
+        if p.get("cellState") != "BREAKSUPERVISION":
+            continue
+        ps, pe = _hhmm_to_min(p.get("startTime")), _hhmm_to_min(p.get("endTime"))
+        for w in windows or []:
+            ws, we = _hhmm_to_min(w.get("startTime")), _hhmm_to_min(w.get("endTime"))
+            if ws <= ps < we or 0 <= ws - pe <= DESPITE_ADJACENT_MIN:
+                out.append(p)
+                break
+    return sorted(out, key=lambda p: p.get("startTime") or 0)
+
+
+def despite_absence_rows(kuerzel, periods, break_lookup, day):
+    """Aufsichten aus `supervisions_despite_absence` → Zeilen im Format von
+    `process_substitutions` (art="despite", eigener Block der Lehrkraft)."""
+    rows = []
+    for p in periods:
+        start, end = p.get("startTime") or 0, p.get("endTime") or 0
+        rows.append({
+            "kuerzel":     kuerzel,
+            "org_kuerzel": "",
+            "std":         break_lookup.get(start, fmt_time(start)),
+            "sort_key":    start,
+            "end_time":    end,
+            "day":         day,
+            "fach":        "Aufsicht",
+            "klasse":      "—",
+            "art":         "despite",
+            "raum":        " · ".join(dict.fromkeys(p.get("rooms") or [])) or "—",
+            "raum_org":    "",
+            "text":        "",
+        })
+    return rows
+
+
+def fetch_despite_absence_rows(untis, absent_elements, teacher_ids, date_obj,
+                               break_lookup, day):
+    """Für jede laut Monitor abwesende Lehrkraft (Typ 2, nicht in SKIP_NAMES) ein
+    weekly/data-Call → Zeilen „Aufsicht trotz Absenz". Fehler nicht abgefangen."""
+    rows = []
+    for e in absent_elements or []:
+        name = (e.get("elementName") or "").strip()
+        if e.get("elementType") != 2 or not name or name in SKIP_NAMES:
+            continue
+        tid = teacher_ids.get(name)
+        if not tid:
+            continue
+        hits = supervisions_despite_absence(
+            untis.get_element_periods(2, tid, date_obj), e.get("absences") or [])
+        rows += despite_absence_rows(name, hits, break_lookup, day)
+    return rows
 
 
 def fetch_class_periods(untis, klassen, date_obj):
@@ -957,6 +1040,7 @@ ART_MAP = {
     "roomchange": ("s-raum",  "b-raum",  "Raum",       "R"),
     "free":       ("s-frei",  "b-frei",  "Freistunde", "F"),
     "pause":      ("s-pause", "b-pause", "Pause",      "P"),
+    "despite":    ("s-pause", "b-pause", "Trotz Abs.", "T"),   # Aufsicht trotz Absenz
 }
 
 WEEKDAYS = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"]
@@ -1836,6 +1920,9 @@ def main(refresh_absences=None):
         #      fehlt ein Tag im Cache, wird er einmalig geholt.
         absence_source = parse_absence_source(config.get("ABSENCE_SOURCE"))
         derive_classes = parse_derive_classes(config.get("ABSENCE_DERIVE_CLASSES"))
+        show_despite   = parse_supervision_despite_absence(
+            config.get("SHOW_SUPERVISION_DESPITE_ABSENCE"))
+        monitor_raw    = {}   # date → absentElements (für „Aufsicht trotz Absenz")
         if refresh_absences is None:
             refresh_absences = "--refresh-absences" in sys.argv
         absence_cache    = load_absence_cache() if absence_source == "weekly" else {}
@@ -1852,9 +1939,10 @@ def main(refresh_absences=None):
                 try:
                     if monitor_error:
                         raise RuntimeError(monitor_error)
-                    entry = monitor_absence_entries(
-                        untis.get_monitor_absences(monitor_school, monitor_format, date_obj),
-                        timegrid)
+                    absent_elements = untis.get_monitor_absences(
+                        monitor_school, monitor_format, date_obj)
+                    monitor_raw[date_obj] = absent_elements
+                    entry = monitor_absence_entries(absent_elements, timegrid)
                 except Exception as e:
                     msg = f"Abwesenheiten nicht verfügbar: {e}"
                     print(f"  ⚠️  {msg} ({date_obj})", flush=True)
@@ -1879,7 +1967,25 @@ def main(refresh_absences=None):
             return ([tuple(x) for x in entry.get("teachers", [])],
                     [tuple(x) for x in entry.get("classes", [])])
 
+        teacher_ids = {(t.get("name") or "").strip(): t.get("id") for t in teachers}
+
+        def despite_rows_for(date_obj, day):
+            """ADR 0006: Aufsichten trotz Absenz (nur monitor). Fehler → keine
+            Zusatzzeilen, Warnung nur im Log; der restliche Plan bleibt stehen."""
+            if not show_despite or date_obj not in monitor_raw:
+                return []
+            try:
+                return fetch_despite_absence_rows(
+                    untis, monitor_raw[date_obj], teacher_ids, date_obj, break_lookup, day)
+            except Exception as e:
+                print(f"  ⚠️  Aufsicht trotz Absenz fehlgeschlagen ({date_obj}): {e}", flush=True)
+                return []
+
         today_absent_teachers_override, today_absent_classes_override = absences_for(today)
+        extra = [r for r in despite_rows_for(today, "today") if r["end_time"] >= now_t]
+        if extra:
+            today_rows   = today_rows + extra
+            groups_today = group_by_teacher(today_rows)
 
         # Morgen: ab konfigurierter Uhrzeit ODER wenn heute schon leer ist
         threshold_str = config.get("SHOW_TOMORROW_AFTER", "14:00")
@@ -1905,6 +2011,10 @@ def main(refresh_absences=None):
             groups_tomorrow = group_by_teacher(tom_rows)
 
             tomorrow_absent_teachers_override, tomorrow_absent_classes_override = absences_for(tomorrow)
+            extra = despite_rows_for(tomorrow, "tomorrow")
+            if extra:
+                tom_rows        = tom_rows + extra
+                groups_tomorrow = group_by_teacher(tom_rows)
 
             # Übersprungene freie Schultage zwischen heute und nächstem Schultag
             # (nur bei echter Lücke; Wochenenden werden nie angezeigt).

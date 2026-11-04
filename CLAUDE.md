@@ -400,6 +400,14 @@ Fenstern `ALL_DAY`/`FROM`/`FROM_TO`/… + Uhrzeiten → `monitor_absence_entries
   (`merge_class_absences`, Monitor-Eintrag gewinnt). Keine Stunden → nicht weg. Fehler
   → nur Monitor-Klassen + Log-Warnung (kein `nicht verfügbar`). Entfall-Zeilen bleiben
   alle stehen. Tests: `tests/test_class_derivation.py`.
+- **Aufsicht trotz Absenz** (ADR 0006, `SHOW_SUPERVISION_DESPITE_ABSENCE`, Default
+  true): macht eine abwesende Lehrkraft ihre **eigene** Gangaufsicht trotzdem, legt
+  Untis **keinen** Vertretungs-Eintrag an → `getSubstitutions` kennt sie nicht. Daher
+  `weekly/data` je laut Monitor abwesender Lehrkraft; reguläre `BREAKSUPERVISION`
+  **im Fenster oder direkt davor** (≤5 min Lücke, direkt danach zählt nicht) →
+  Zeile Art `despite` („Trotz Abs."/`T`, Pause-Farbe) im Block der Lehrkraft
+  (`supervisions_despite_absence`, `fetch_despite_absence_rows`). Fehler → nur Log.
+  Tests: `tests/test_despite_absence.py` (echter Tag 04.11.: FiB 0/1 ja, FiL 11:50 nein).
 
 **`weekly` — Schätzung aus den Stundenplänen** (`sweep_absences` über `weekly/data` für
 **alle** Lehrer- und Klassen-IDs, ~94 Calls). Erkennt Abwesenheit nur, wo Unterricht

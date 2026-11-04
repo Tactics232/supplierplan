@@ -1,0 +1,605 @@
+{
+ "date": "2026-11-04",
+ "absentElements": [
+  {
+   "elementType": 2,
+   "elementName": "Ala",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "AlM",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "FiB",
+   "absences": [
+    {
+     "type": "FROM_TO",
+     "startTime": 800,
+     "endTime": 1150
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "FiL",
+   "absences": [
+    {
+     "type": "FROM_TO",
+     "startTime": 800,
+     "endTime": 1150
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "GrM",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "MaM",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "MaZ",
+   "absences": [
+    {
+     "type": "FROM_TO",
+     "startTime": 800,
+     "endTime": 1150
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "PrA",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  },
+  {
+   "elementType": 2,
+   "elementName": "StT",
+   "absences": [
+    {
+     "type": "ALL_DAY",
+     "startTime": 700,
+     "endTime": 1725
+    }
+   ]
+  }
+ ],
+ "periods": {
+  "Ala": [
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "INF 1"
+    ]
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1050,
+    "endTime": 1100,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "N EG"
+    ]
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "TS 1"
+    ]
+   },
+   {
+    "startTime": 1150,
+    "endTime": 1200,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "N EG"
+    ]
+   },
+   {
+    "startTime": 1200,
+    "endTime": 1250,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "TS 1"
+    ]
+   },
+   {
+    "startTime": 1250,
+    "endTime": 1255,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "G"
+    ]
+   }
+  ],
+  "AlM": [
+   {
+    "startTime": 1050,
+    "endTime": 1100,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1200,
+    "endTime": 1250,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1345,
+    "endTime": 1350,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1350,
+    "endTime": 1440,
+    "cellState": "CANCEL",
+    "rooms": []
+   },
+   {
+    "startTime": 1440,
+    "endTime": 1445,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1445,
+    "endTime": 1535,
+    "cellState": "CANCEL",
+    "rooms": []
+   },
+   {
+    "startTime": 1540,
+    "endTime": 1630,
+    "cellState": "CANCEL",
+    "rooms": []
+   }
+  ],
+  "FiB": [
+   {
+    "startTime": 745,
+    "endTime": 800,
+    "cellState": "BREAKSUPERVISION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "CANCEL",
+    "rooms": []
+   },
+   {
+    "startTime": 850,
+    "endTime": 855,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "CANCEL",
+    "rooms": []
+   }
+  ],
+  "FiL": [
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "CANCEL",
+    "rooms": []
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "CANCEL",
+    "rooms": [
+     "BE"
+    ]
+   },
+   {
+    "startTime": 1050,
+    "endTime": 1100,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "CANCEL",
+    "rooms": [
+     "BE"
+    ]
+   },
+   {
+    "startTime": 1150,
+    "endTime": 1200,
+    "cellState": "BREAKSUPERVISION",
+    "rooms": [
+     "H EG Aula"
+    ]
+   }
+  ],
+  "GrM": [
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "TS 1"
+    ]
+   },
+   {
+    "startTime": 850,
+    "endTime": 855,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1200,
+    "endTime": 1250,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1255,
+    "endTime": 1345,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1345,
+    "endTime": 1350,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "N EG"
+    ]
+   }
+  ],
+  "MaM": [
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 945,
+    "endTime": 1000,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1200,
+    "endTime": 1250,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "TO"
+    ]
+   },
+   {
+    "startTime": 1255,
+    "endTime": 1345,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "SCHK"
+    ]
+   },
+   {
+    "startTime": 1345,
+    "endTime": 1350,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 1350,
+    "endTime": 1440,
+    "cellState": "CANCEL",
+    "rooms": []
+   },
+   {
+    "startTime": 1445,
+    "endTime": 1535,
+    "cellState": "CANCEL",
+    "rooms": []
+   }
+  ],
+  "MaZ": [
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "CANCEL",
+    "rooms": [
+     "BE"
+    ]
+   },
+   {
+    "startTime": 1050,
+    "endTime": 1100,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 1"
+    ]
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "CANCEL",
+    "rooms": [
+     "BE"
+    ]
+   }
+  ],
+  "PrA": [
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 945,
+    "endTime": 1000,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1100,
+    "endTime": 1150,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1200,
+    "endTime": 1250,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1345,
+    "endTime": 1350,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1350,
+    "endTime": 1440,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "SCHK"
+    ]
+   },
+   {
+    "startTime": 1445,
+    "endTime": 1535,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1535,
+    "endTime": 1540,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "H 2"
+    ]
+   },
+   {
+    "startTime": 1540,
+    "endTime": 1630,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "INF 1"
+    ]
+   }
+  ],
+  "StT": [
+   {
+    "startTime": 745,
+    "endTime": 800,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "G"
+    ]
+   },
+   {
+    "startTime": 800,
+    "endTime": 850,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 855,
+    "endTime": 945,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1000,
+    "endTime": 1050,
+    "cellState": "SUBSTITUTION",
+    "rooms": []
+   },
+   {
+    "startTime": 1050,
+    "endTime": 1100,
+    "cellState": "SUBSTITUTION",
+    "rooms": [
+     "N 1"
+    ]
+   }
+  ]
+ },
+ "timegrid": [
+  {
+   "name": "1",
+   "startTime": 700,
+   "endTime": 745
+  },
+  {
+   "name": "2",
+   "startTime": 800,
+   "endTime": 850
+  },
+  {
+   "name": "3",
+   "startTime": 855,
+   "endTime": 945
+  },
+  {
+   "name": "4",
+   "startTime": 1000,
+   "endTime": 1050
+  },
+  {
+   "name": "5",
+   "startTime": 1100,
+   "endTime": 1150
+  },
+  {
+   "name": "6",
+   "startTime": 1200,
+   "endTime": 1250
+  },
+  {
+   "name": "7",
+   "startTime": 1255,
+   "endTime": 1345
+  },
+  {
+   "name": "8",
+   "startTime": 1350,
+   "endTime": 1440
+  },
+  {
+   "name": "9",
+   "startTime": 1445,
+   "endTime": 1535
+  },
+  {
+   "name": "10",
+   "startTime": 1540,
+   "endTime": 1630
+  },
+  {
+   "name": "11",
+   "startTime": 1635,
+   "endTime": 1725
+  }
+ ]
+}

@@ -486,6 +486,17 @@ python tray/build.py
   A failure here only logs a warning and shows the monitor classes. The cancellation rows
   stay in the plan.
 </p>
+<p>
+  <strong>Supervision despite absence</strong> (ADR 0006,
+  <code>SHOW_SUPERVISION_DESPITE_ABSENCE</code>, default on): when an absent teacher keeps
+  their <em>own</em> break supervision („Trotz Absenz“ on the Untis printout), Untis creates
+  no substitution record, so <code>getSubstitutions</code> never contains it.
+  <code>fetch_despite_absence_rows</code> reads <code>weekly/data</code> for each teacher with a
+  monitor absence; every regular <code>BREAKSUPERVISION</code> that starts inside an absence
+  window or ends directly before one (≤&nbsp;5&nbsp;min gap; directly after does not count)
+  becomes a row of art <code>despite</code> („Trotz Abs.“ / <code>T</code>, pause colour) in the
+  teacher's block. A failure only logs a warning.
+</p>
 <h4><code>weekly</code> — an estimate from the timetables</h4>
 <p>
   <code>sweep_absences</code> queries <code>weekly/data</code> for every teacher and class

@@ -27,6 +27,7 @@ TABS = [
          (["monitor", "weekly"], "monitor")),
         ("MONITOR_URL", "Monitor-Link", "text", None),
         ("ABSENCE_DERIVE_CLASSES", "Klassen aus Entfällen", "bool", "true"),
+        ("SHOW_SUPERVISION_DESPITE_ABSENCE", "Aufsicht trotz Absenz", "bool", "true"),
     ]),
     ("Schule", [
         ("SCHOOL_NAME", "Schulname", "text", None),
@@ -256,11 +257,16 @@ def open_config_window(config_path, template_path=None, on_saved=None,
                 update_hint()
         frame.columnconfigure(1, weight=1)
 
-    # Klassen-Ableitung (ADR 0004) wirkt nur bei ABSENCE_SOURCE=monitor.
-    src_var, derive_w = vars_by_key.get("ABSENCE_SOURCE"), widgets_by_key.get("ABSENCE_DERIVE_CLASSES")
-    if src_var is not None and derive_w is not None:
+    # Klassen-Ableitung (ADR 0004) und Aufsicht trotz Absenz (ADR 0006) wirken nur
+    # bei ABSENCE_SOURCE=monitor.
+    src_var = vars_by_key.get("ABSENCE_SOURCE")
+    monitor_only = [w for w in (widgets_by_key.get("ABSENCE_DERIVE_CLASSES"),
+                                widgets_by_key.get("SHOW_SUPERVISION_DESPITE_ABSENCE"))
+                    if w is not None]
+    if src_var is not None and monitor_only:
         def update_derive(*_):
-            derive_w.config(state="readonly" if src_var.get() == "monitor" else "disabled")
+            for w in monitor_only:
+                w.config(state="readonly" if src_var.get() == "monitor" else "disabled")
         src_var.trace_add("write", update_derive)
         update_derive()
 
