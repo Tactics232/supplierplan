@@ -614,8 +614,9 @@ python tray/build.py
 
 <h3 id="refresh">Refresh &amp; caching</h3>
 <ul>
-  <li><code>&lt;meta http-equiv="refresh" content="300"&gt;</code> as a JS-disabled fallback.</li>
-  <li>JS: clock tick every second; <code>location.reload()</code> every 60 s (soft); every 5th tick a hard reload with <code>?cb=&lt;timestamp&gt;</code> cache-bust (CSS/images re-fetched).</li>
+  <li><code>&lt;noscript&gt;&lt;meta http-equiv="refresh" content="300"&gt;</code> as a JS-disabled fallback, plus an inline script that reloads every 5 min if <code>js/layout.js</code> failed to load.</li>
+  <li>JS: clock tick every second. Every 60 s the page is first fetched as a check and only reloaded if the server returns a complete page; during an outage the last plan stays on screen and the check repeats (a blind reload would strand the TV on the browser's error page). Every 5th reload is a hard one with <code>?cb=&lt;timestamp&gt;</code>; the counter lives in <code>sessionStorage</code>.</li>
+  <li><code>index.html</code> is written atomically, so a reload never sees a half-written page.</li>
   <li>HTTP header <code>Cache-Control: no-cache, no-store, must-revalidate</code>.</li>
   <li>Optional Cloudflare cache purge after each successful <code>index.html</code> write — purges only <code>CLOUDFLARE_HOST</code> if set, otherwise the whole zone.</li>
 </ul>

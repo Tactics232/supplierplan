@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time as time_mod
 import urllib.request
 import urllib.parse
 import http.cookiejar
@@ -755,6 +756,23 @@ def load_absence_cache():
         return json.loads(_absence_cache_path().read_text(encoding="utf-8"))
     except Exception:
         return {}
+
+
+def write_text_atomic(path, text):
+    """Schreibt über eine Temp-Datei, damit der Browser nie eine halbe Seite lädt.
+
+    Unter Windows schlägt os.replace fehl, solange der Webserver die Datei gerade
+    ausliefert → kurz wiederholen, zuletzt direkt schreiben."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    for _ in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time_mod.sleep(0.1)
+    path.write_text(text, encoding="utf-8")
+    tmp.unlink()
 
 
 def save_absence_cache(cache):
@@ -1610,7 +1628,11 @@ def generate_html(groups_today, groups_tomorrow, today_date, tomorrow_date,
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="300">
+    <noscript><meta http-equiv="refresh" content="300"></noscript>
+    <script>
+    // Notfall-Reload, falls js/layout.js nicht geladen wurde (sonst übernimmt es selbst)
+    setInterval(function () {{ if (!window.REFRESH_READY) location.reload(); }}, 300000);
+    </script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -1749,9 +1771,8 @@ def write_manifest(settings):
         "dir":               "ltr",
         "icons": [icon("192x192", "any"), icon("512x512", "any"), icon("512x512", "maskable")],
     }
-    (resolve_webroot() / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    write_text_atomic(resolve_webroot() / "manifest.json",
+                      json.dumps(manifest, ensure_ascii=False, indent=2))
 
 # ── Daten-Dump (lesbare Übersicht + Roh-JSON) ─────────
 def write_data_dump(today_substs, tomorrow_substs, today_rows, tomorrow_rows,
@@ -2045,7 +2066,7 @@ def main(refresh_absences=None):
             tomorrow_skipped=tomorrow_skipped,
         )
         out = resolve_webroot() / "index.html"
-        out.write_text(html, encoding="utf-8")
+        write_text_atomic(out, html)
         print(f"Fertig -> {out}", flush=True)
 
         # PWA-Manifest passend zu Schulname/Logo/Theme schreiben

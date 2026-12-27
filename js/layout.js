@@ -50,17 +50,38 @@ if ('serviceWorker' in navigator) {
     }, {passive: true});
 })();
 
-// Auto-Refresh: 60s soft-reload, alle 5 min Hard-Reload mit Cache-Bust
+// Auto-Refresh: alle 60 s neu laden, jedes 5. Mal hart mit Cache-Bust.
+// Vorher prüfen, ob der Server eine vollständige Seite liefert: ein blinder
+// reload() bei WLAN-/Serverausfall landet auf der Browser-Fehlerseite, dort läuft
+// kein JS mehr und die Anzeige bliebe für immer stehen. Schlägt die Prüfung fehl,
+// bleibt der alte Plan sichtbar und der nächste Versuch folgt nach 60 s.
 (function () {
-    var tick = 0;
-    setInterval(function () {
-        tick++;
-        if (tick % 5 === 0) {
-            // Cache-Bust: erzwingt Neuladen aller Ressourcen
-            window.location.href = window.location.pathname + '?cb=' + Date.now();
+    var KEY = 'refresh-count';  // sessionStorage: überlebt den Reload
+    if (typeof isCompletePage !== 'function') return;  // Core fehlt → Notfall-Reload im <head>
+    window.REFRESH_READY = true;
+
+    function doReload() {
+        var next = nextReload(null);
+        try {
+            next = nextReload(sessionStorage.getItem(KEY));
+            sessionStorage.setItem(KEY, String(next.count));
+        } catch (e) { /* kein Storage → nur Soft-Reloads */ }
+        if (next.hard) {
+            // replace statt href: sonst wächst die Browser-History alle 5 min
+            window.location.replace(window.location.pathname + '?cb=' + Date.now());
         } else {
             window.location.reload();
         }
+    }
+
+    setInterval(function () {
+        var xhr = new XMLHttpRequest();  // XHR: Timeout auch in alten TV-Browsern
+        xhr.open('GET', window.location.pathname + '?cb=' + Date.now());
+        xhr.timeout = 15 * 1000;
+        xhr.onload = function () {
+            if (xhr.status === 200 && isCompletePage(xhr.responseText)) doReload();
+        };
+        xhr.send();
     }, 60 * 1000);
 })();
 

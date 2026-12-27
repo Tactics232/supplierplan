@@ -1,14 +1,16 @@
 /* Supplierplan Service Worker — minimal.
    Strategie:
-   - index.html / data/*.json → Network-First (frische Daten wichtig, Fallback auf Cache)
-   - Statische Assets (CSS, Fonts, Logo) → Stale-while-revalidate
+   - index.html / data/*.json / alles mit ?v= oder ?cb= → Network-First (Fallback auf Cache)
+   - Statische Assets ohne Query (Fonts, Logo) → Stale-while-revalidate
 */
 
-const CACHE_NAME = 'supplierplan-v1';
+const CACHE_NAME = 'supplierplan-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './js/layout-core.js',
+  './js/layout.js',
   './logo.png',
   './manifest.json',
 ];
@@ -29,40 +31,49 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Ablage ohne Query (?cb=, ?v=): pro Datei genau ein Eintrag, der Cache wächst nicht.
+function cacheKey(url) {
+  return url.origin + url.pathname;
+}
+
+// Nur echte Treffer ablegen, nie Fehlerseiten (z.B. 502 vom Tunnel).
+function fetchAndStore(req, key) {
+  return fetch(req).then((resp) => {
+    if (resp.status === 200) {
+      const copy = resp.clone();
+      caches.open(CACHE_NAME).then((c) => c.put(key, copy)).catch(() => {});
+    }
+    return resp;
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  const isDynamic =
+  if (url.origin !== self.location.origin) return;
+  const key = cacheKey(url);
+  const networkFirst =
     url.pathname.endsWith('/') ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('.json') ||
-    url.search.includes('cb=');
+    url.search !== '';  // ?v= / ?cb= verlangen die aktuelle Fassung
 
-  if (isDynamic) {
-    // Network-First mit Cache-Fallback
+  if (networkFirst) {
     event.respondWith(
-      fetch(req)
-        .then((resp) => {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          return resp;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+      fetchAndStore(req, key).catch(() =>
+        caches.match(key)
+          .then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+          .then((r) => r || Response.error())
+      )
     );
   } else {
     // Static Assets: Stale-While-Revalidate
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const fetchPromise = fetch(req)
-          .then((resp) => {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-            return resp;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise;
+      caches.match(key).then((cached) => {
+        const fresh = fetchAndStore(req, key).catch(() => cached || Response.error());
+        return cached || fresh;
       })
     );
   }

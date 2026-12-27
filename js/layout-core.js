@@ -87,6 +87,20 @@ function distributeGreedy(items, cols, availablePerCol, cancelHeaderH) {
     return buckets;
 }
 
+// Ist `text` eine vollständige Plan-Seite (nicht leer/abgeschnitten, keine
+// Fehlerseite eines Proxys)? Nur dann darf der Auto-Refresh neu laden.
+function isCompletePage(text) {
+    return !!text && text.indexOf('js/layout.js') >= 0 && text.indexOf('</html>') >= 0;
+}
+
+// stored: bisheriger Zähler (String aus sessionStorage oder null).
+// Jeder 5. Reload ist hart (Cache-Bust), danach beginnt der Zähler bei 0.
+function nextReload(stored) {
+    var count = (parseInt(stored, 10) || 0) + 1;
+    return count >= 5 ? { count: 0, hard: true } : { count: count, hard: false };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { fitScale, distributeUncapped, paginateColumns, distributeGreedy };
+    module.exports = { fitScale, distributeUncapped, paginateColumns, distributeGreedy,
+                       isCompletePage, nextReload };
 }

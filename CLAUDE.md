@@ -431,11 +431,15 @@ betroffen ist (Fenster ohne Unterricht sind unsichtbar). Tests: `tests/test_abse
 ## Refresh-Verhalten
 
 Im generierten `index.html`:
-- `<meta http-equiv="refresh" content="300">` als JS-Disable-Fallback
+- `<noscript><meta http-equiv="refresh" content="300">` als JS-Disable-Fallback; ein
+  Inline-Script im `<head>` lädt alle 5 min neu, falls `js/layout.js` nicht geladen wurde
 - **JavaScript:**
   - Jede Sekunde: Uhr-Update im Header (`tick()`)
-  - Jede 60 Sekunden: `location.reload()` (soft reload)
-  - Alle 5 Minuten (jeder 5. Tick): Hard-Reload mit Cache-Bust:
+  - Alle 60 Sekunden: erst per XHR prüfen, ob der Server eine vollständige Seite liefert
+    (`isCompletePage`), nur dann `location.reload()`. ⚠️ Nie blind neu laden: bei einem
+    Ausfall landet der TV sonst auf der Browser-Fehlerseite, dort läuft kein JS mehr und
+    die Anzeige bleibt stehen. Bei Fehler bleibt der alte Plan, nächster Versuch nach 60 s
+  - Jeder 5. Reload (`nextReload`, Zähler in `sessionStorage`): Hard-Reload mit Cache-Bust:
     `?cb=<timestamp>` → Browser ignoriert Cache, lädt CSS/Bilder neu
 - HTTP-Header `Cache-Control: no-cache, no-store, must-revalidate`
 
